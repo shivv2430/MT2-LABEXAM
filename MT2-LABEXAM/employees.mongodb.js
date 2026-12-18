@@ -86,33 +86,33 @@ db.employees.find(
 );
 
 
-Q7.
+//Q7.
 
-    db.employees.find({
-        department: {
-            $in: ["HR", "Finance"]
-        },
-        leavesLeft: {
-            $gte: 1
+db.employees.find({
+    department: {
+        $in: ["HR", "Finance"]
+    },
+    leavesLeft: {
+        $gte: 1
+    }
+}).sort({
+    salary: -1
+});
+
+
+//Q8.
+
+// Increase salary of all IT employees by 4000
+db.employees.updateMany(
+    {
+        department: "IT"
+    },
+    {
+        $inc: {
+            salary: 4000
         }
-    }).sort({
-        salary: -1
-    });
-
-
-Q8.
-
-    // Increase salary of all IT employees by 4000
-    db.employees.updateMany(
-        {
-            department: "IT"
-        },
-        {
-            $inc: {
-                salary: 4000
-            }
-        }
-    );
+    }
+);
 
 // Add team-lead skill to employee with id 2
 db.employees.updateOne(
@@ -131,67 +131,67 @@ db.employees.find({
     department: "IT"
 });
 
-Q9.
+//Q9.
 
-    db.employees.bulkWrite(
-        [
-            // 1. Insert employee with id 8
-            {
-                insertOne: {
-                    document: {
-                        id: 8,
-                        name: "Aarav Singh",
-                        department: "HR",
-                        designation: "Assistant",
-                        salary: 42000,
-                        leavesLeft: 6
-                    }
+db.employees.bulkWrite(
+    [
+        // 1. Insert employee with id 8
+        {
+            insertOne: {
+                document: {
+                    id: 8,
+                    name: "Aarav Singh",
+                    department: "HR",
+                    designation: "Assistant",
+                    salary: 42000,
+                    leavesLeft: 6
                 }
-            },
+            }
+        },
 
-            // 2. Reduce leaves of employee 1 by 2
-            {
-                updateOne: {
-                    filter: {
-                        id: 1
-                    },
-                    update: {
-                        $inc: {
-                            leavesLeft: -2
-                        }
-                    }
-                }
-            },
-
-            // 3. Set salary of employee 25 to 40000
-            // Create employee if not found
-            {
-                updateOne: {
-                    filter: {
-                        id: 25
-                    },
-                    update: {
-                        $set: {
-                            salary: 40000
-                        }
-                    },
-                    upsert: true
-                }
-            },
-
-            // 4. Delete employees with zero leaves
-            {
-                deleteMany: {
-                    filter: {
-                        leavesLeft: 0
+        // 2. Reduce leaves of employee 1 by 2
+        {
+            updateOne: {
+                filter: {
+                    id: 1
+                },
+                update: {
+                    $inc: {
+                        leavesLeft: -2
                     }
                 }
             }
-        ],
+        },
+
+        // 3. Set salary of employee 25 to 40000
+        // Create employee if not found
         {
-            ordered: true
+            updateOne: {
+                filter: {
+                    id: 25
+                },
+                update: {
+                    $set: {
+                        salary: 40000
+                    }
+                },
+                upsert: true
+            }
+        },
+
+        // 4. Delete employees with zero leaves
+        {
+            deleteMany: {
+                filter: {
+                    leavesLeft: 0
+                }
+            }
         }
-    );
+    ],
+    {
+        ordered: true
+    }
+);
 
 // Display final employee records
 db.employees.find().sort({
